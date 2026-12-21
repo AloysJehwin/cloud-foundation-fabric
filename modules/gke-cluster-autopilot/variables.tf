@@ -66,6 +66,7 @@ variable "backup_configs" {
       include_secrets                   = optional(bool, true)
       include_volume_data               = optional(bool, true)
       labels                            = optional(map(string))
+      namespace_labels                  = optional(map(list(string)))
       namespaces                        = optional(list(string))
       permissive_mode                   = optional(bool)
       schedule                          = optional(string)
@@ -162,6 +163,15 @@ variable "backup_configs" {
       ])
     )
     error_message = "Invalid deletion_policy value in backup_configs."
+  }
+  validation {
+    condition = alltrue([
+      for v in values(var.backup_configs.backup_plans) : length([
+        for s in [v.applications, v.namespace_labels, v.namespaces] :
+        s if s != null
+      ]) <= 1
+    ])
+    error_message = "Only one of applications, namespace_labels or namespaces can be set in each backup_configs.backup_plans entry."
   }
   validation {
     condition = alltrue([

@@ -564,7 +564,9 @@ resource "google_gke_backup_backup_plan" "backup_plan" {
     all_namespaces = (
       lookup(each.value, "namespaces", null) != null
       ||
-      lookup(each.value, "applications", null) != null ? null : true
+      lookup(each.value, "applications", null) != null
+      ||
+      lookup(each.value, "namespace_labels", null) != null ? null : true
     )
     dynamic "selected_namespaces" {
       for_each = each.value.namespaces != null ? [""] : []
@@ -582,6 +584,20 @@ resource "google_gke_backup_backup_plan" "backup_plan" {
           content {
             namespace = namespaced_names.value.namespace
             name      = namespaced_names.value.name
+          }
+        }
+      }
+    }
+    dynamic "selected_namespace_labels" {
+      for_each = each.value.namespace_labels != null ? [""] : []
+      content {
+        dynamic "resource_labels" {
+          for_each = flatten([for k, vs in each.value.namespace_labels : [
+            for v in vs : { key = k, value = v }
+          ]])
+          content {
+            key   = resource_labels.value.key
+            value = resource_labels.value.value
           }
         }
       }

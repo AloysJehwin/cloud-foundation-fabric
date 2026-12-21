@@ -29,11 +29,34 @@ values:
           name: app-1
         - namespace: namespace-1
           name: app-2
+      selected_namespace_labels: []
       selected_namespaces: []
     backup_schedule:
     - cron_schedule: 0 9 * * 1
     location: europe-west2
     name: backup-1
+    project: project-id
+    retention_policy:
+    - locked: false
+
+  module.cluster-1.google_gke_backup_backup_plan.backup_plan["backup-2"]:
+    backup_config:
+    - all_namespaces: null
+      encryption_key: []
+      include_secrets: true
+      include_volume_data: true
+      selected_applications: []
+      selected_namespace_labels:
+      - resource_labels:
+        - key: team
+          value: team-a
+        - key: team
+          value: team-b
+      selected_namespaces: []
+    backup_schedule:
+    - cron_schedule: 0 10 * * 1
+    location: europe-west2
+    name: backup-2
     project: project-id
     retention_policy:
     - locked: false
@@ -68,6 +91,6 @@ values:
 
 counts:
   google_container_cluster: 1
-  google_gke_backup_backup_plan: 1
+  google_gke_backup_backup_plan: 2
   google_gke_backup_restore_channel: 1
   google_gke_backup_restore_plan: 1
